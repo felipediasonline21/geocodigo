@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GeoCódigo — Explore o mundo, programe a solução</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+
+  <script src="https://unpkg.com/blockly/blockly_compressed.js"></script>
+  <script src="https://unpkg.com/blockly/blocks_compressed.js"></script>
+  <script src="https://unpkg.com/blockly/javascript_compressed.js"></script>
+  <script src="https://unpkg.com/blockly/msg/pt-br.js"></script>
+</head>
+<body>
+
+  <div id="confetti-container" class="confetti-container"></div>
+
+  <section id="tela-entrada" class="tela ativa">
+    <div class="card-entrada animar-entrada">
+      <div id="avatar-entrada" class="avatar-grande flutuante"></div>
+      <div class="badge-projeto">GEOGRAFIA • PROGRAMAÇÃO</div>
+      <h1>Geo<span>Código</span></h1>
+      <p class="slogan">Explore o mundo, programe a solução.</p>
+      <p class="descricao-entrada">
+        Ajude a geocientista <strong>Malu Santos</strong> a resolver desafios de campo usando programação em blocos e conceitos da Geografia!
+      </p>
+
+      <div class="input-grupo">
+        <label for="input-nome">Como você quer ser chamado(a), pesquisador(a)?</label>
+        <input type="text" id="input-nome" placeholder="Digite seu primeiro nome..." maxlength="24">
+      </div>
+
+      <button id="btn-comecar" class="btn btn-primario btn-largo">Iniciar Expedição 🧭</button>
+      <button id="btn-continuar" class="btn btn-secundario btn-largo oculto">Continuar de onde parei ▶</button>
+    </div>
+  </section>
+
+  <section id="tela-intro" class="tela">
+    <div class="card-intro animar-entrada">
+      <div id="avatar-intro" class="avatar-medio flutuante"></div>
+      <div class="balao-intro">
+        <span class="nome-guia">Malu Santos • Geocientista Guia</span>
+        <p id="texto-intro"></p>
+        <div class="rodape-intro">
+          <div class="indicadores-passo" id="indicadores-intro"></div>
+          <button id="btn-avancar-intro" class="btn btn-primario">Próximo →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tela-trilha" class="tela">
+    <div id="mapa-mundi-bg" class="mapa-mundi-bg" aria-hidden="true"></div>
+
+    <header class="topo-trilha">
+      <div class="logo-mini">Geo<span>Código</span></div>
+      <div class="barra-progresso-container">
+        <span id="texto-progresso">0/10 fases concluídas</span>
+        <div class="barra-fundo">
+          <div id="barra-preenchimento" class="barra-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+      <div class="perfil-aluno">
+        <span id="saudacao-aluno">Pesquisador(a)</span>
+        <button id="btn-rever-tutorial" class="btn-link">Rever Tutorial</button>
+      </div>
+    </header>
+
+    <div class="layout-trilha">
+      <main class="conteudo-trilha">
+        <div class="cabecalho-unidade">
+          <div class="cabecalho-unidade-texto">
+            <span class="tag-unidade">UNIDADE 1 • FUNDAMENTOS</span>
+            <h2>Geografia Física e Conceitos Espaciais</h2>
+            <p>Complete cada missão de campo para desbloquear a próxima fase.</p>
+          </div>
+          <div class="icone-unidade-deco">🌍</div>
+        </div>
+
+        <div class="mapa-trilha-wrapper">
+          <svg id="svg-caminho-trilha" class="svg-caminho-trilha"></svg>
+          <div id="lista-fases" class="caminho-fases"></div>
+        </div>
+
+        <div class="bloco-proximo-ano">
+          <span class="tag-proximo-ano">UNIDADE 2 • PRÓXIMA EXPEDIÇÃO</span>
+          <h3>Geografia do Brasil e Território Nacional</h3>
+          <p>Novas expedições sobre biomas brasileiros, urbanização e cartografia avançada.</p>
+          <button class="btn btn-em-breve btn-largo" disabled>🔒 Geografia do Brasil — Em desenvolvimento</button>
+        </div>
+      </main>
+
+      <aside class="sidebar-trilha">
+        <div class="card-lateral card-malu-lateral">
+          <div class="cabecalho-malu-lateral">
+            <div id="avatar-trilha" class="avatar-pequeno flutuante"></div>
+            <div>
+              <span class="nome-guia">Malu Santos</span>
+              <span class="status-online">● Em expedição</span>
+            </div>
+          </div>
+          <div class="balao-fala-lateral">
+            <p id="fala-trilha">Olá! Clique na fase destacada em verde para ver os detalhes da missão e começarmos.</p>
+          </div>
+          <button id="btn-certificado-sidebar" class="btn btn-certificado btn-largo oculto">
+            🎓 Baixar Certificado de Expedição
+          </button>
+        </div>
+
+        <div class="card-lateral">
+          <h3 class="titulo-card-lateral">📊 Diário de Expedição</h3>
+          <div class="grade-stats">
+            <div class="stat-box">
+              <span class="stat-icone">⭐</span>
+              <strong id="stat-estrelas">0</strong>
+              <small>Estrelas</small>
+            </div>
+            <div class="stat-box">
+              <span class="stat-icone">🗺️</span>
+              <strong id="stat-porcentagem">0%</strong>
+              <small>Unidade 1</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-lateral">
+          <h3 class="titulo-card-lateral">🏅 Conquistas de Campo</h3>
+          <div id="lista-medalhas" class="lista-medalhas"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="tela-jogo" class="tela">
+    <header class="topo-jogo">
+      <button id="btn-voltar-trilha" class="btn btn-neutro btn-pequeno">← Trilha</button>
+      <div class="info-fase-topo">
+        <span id="badge-fase-atual" class="badge-fase">TUTORIAL</span>
+        <h2 id="titulo-fase-atual">Carregando...</h2>
+      </div>
+      <div id="indicador-objetivos" class="status-objetivos"></div>
+    </header>
+
+    <main class="arena-jogo">
+      <div class="coluna-blocos">
+        <div class="barra-blocos">
+          <span>🧩 Monte seu código encaixando os blocos</span>
+          <button id="btn-lixeira" class="btn btn-perigo btn-pequeno" title="Apagar todos os blocos">
+            🗑️ Limpar Blocos
+          </button>
+        </div>
+        <div id="blocklyDiv"></div>
+      </div>
+
+      <div class="coluna-mapa">
+        <div class="card-missao">
+          <strong id="subtitulo-conceito">Conceito Geográfico</strong>
+          <p id="explicacao-missao"></p>
+        </div>
+
+        <div class="container-tabuleiro">
+          <div id="rosa-dos-ventos" class="rosa-ventos"></div>
+          <div id="mapa-grid" class="mapa-grid"></div>
+        </div>
+
+        <div class="painel-clara">
+          <div id="avatar-jogo" class="avatar-pequeno"></div>
+          <div class="conteudo-fala">
+            <p id="fala-malu-jogo"></p>
+            <div id="caixa-dica" class="caixa-dica oculto"></div>
+          </div>
+        </div>
+
+        <div class="barra-controles">
+          <button id="btn-executar" class="btn btn-primario">▶ Executar Missão</button>
+          <button id="btn-reiniciar" class="btn btn-neutro">↺ Reiniciar</button>
+          <button id="btn-dica" class="btn btn-dica">💡 Ajuda / Dica (0/5)</button>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <div id="modal-pre-missao" class="modal-overlay oculto">
+    <div class="modal-card modal-briefing">
+      <button id="btn-fechar-pre" class="btn-fechar-modal" title="Fechar">✕</button>
+      <div id="pre-avatar" class="avatar-medio flutuante"></div>
+      <span id="pre-badge" class="badge-projeto">FASE 1</span>
+      <h2 id="pre-titulo">Título da Missão</h2>
+      <p id="pre-descricao" class="pre-descricao"></p>
+
+      <div class="pre-tags">
+        <div class="pre-tag-box tag-geo">
+          <span>🌍 Geografia</span>
+          <strong id="pre-tag-geo"></strong>
+        </div>
+        <div class="pre-tag-box tag-prog">
+          <span>🧩 Programação</span>
+          <strong id="pre-tag-prog"></strong>
+        </div>
+      </div>
+
+      <button id="btn-iniciar-missao" class="btn btn-primario btn-largo">Começar Missão ▶</button>
+    </div>
+  </div>
+
+  <div id="modal-vitoria" class="modal-overlay oculto">
+    <div class="modal-card">
+      <div id="avatar-vitoria" class="avatar-medio flutuante"></div>
+
+      <div id="balao-comemoracao-final" class="balao-comemoracao oculto">
+        🎉 <strong>Uau! Expedição 100% concluída!</strong> Você dominou os fundamentos da Geografia Física, os Conceitos Espaciais e a Programação em Blocos!
+      </div>
+
+      <span class="tag-vitoria">MISSÃO CONCLUÍDA!</span>
+      <h2 id="titulo-vitoria">Excelente trabalho de campo!</h2>
+      <p id="mensagem-vitoria"></p>
+
+      <div class="caderno-campo">
+        <h3>📓 Caderno de Campo</h3>
+        <div id="conteudo-caderno"></div>
+      </div>
+
+      <div id="acoes-finais-unidade" class="acoes-finais oculto">
+        <button id="btn-gerar-certificado" class="btn btn-certificado btn-largo">
+          🎓 Gerar Certificado de Expedição
+        </button>
+        <button class="btn btn-em-breve btn-largo" disabled>
+          🔒 Unidade 2: Geografia do Brasil — Em desenvolvimento
+        </button>
+      </div>
+
+      <button id="btn-proxima-etapa" class="btn btn-primario btn-largo">Continuar →</button>
+    </div>
+  </div>
+
+  <script src="js/artes.js"></script>
+  <script src="js/mapa-mundi.js"></script>
+  <script src="js/blocos.js"></script>
+  <script src="js/fases.js"></script>
+  <script src="js/motor.js"></script>
+</body>
+</html>
